@@ -3,167 +3,658 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FloorEver Admin Portal</title>
-    
-    <link rel="icon" type="image/png" href="images/Favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <title>Admin Portal & Site Editor | FloorEver ETX</title>
+    <meta name="robots" content="noindex, nofollow">
 
+    <link rel="icon" type="image/png" href="images/Favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        oswald: ['Oswald', 'sans-serif'],
+                        worksans: ['Work Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="site.css">
     <style>
-        .font-oswald { font-family: 'Oswald', sans-serif; }
-        body { font-family: 'Work Sans', sans-serif; }
+        .tab-btn.active {
+            background-color: #032338;
+            color: #ffffff;
+            border-color: #032338;
+        }
+        .tab-btn.active i, .tab-btn.active svg {
+            color: #93e6ff;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-50 font-worksans text-gray-800 min-h-screen flex flex-col">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <!-- TOP NAVIGATION -->
-    <nav class="bg-[#032338] shadow-md py-4 px-6 flex justify-between items-center">
-        <div class="flex items-center gap-3">
-            <i data-lucide="shield-check" class="text-[#93e6ff] w-8 h-8"></i>
-            <span class="font-oswald text-2xl font-bold text-white tracking-wide uppercase">Admin Portal</span>
+    <nav aria-label="Admin Navigation" class="sticky top-0 w-full z-50 bg-[#032338] shadow-lg border-b border-white/10 py-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="flex items-center gap-3" aria-label="FloorEver ETX Home">
+                    <img src="images/FlooreverLogo.png" alt="FloorEver ETX Logo" width="135" height="72" class="h-14 sm:h-16 w-auto object-contain">
+                </a>
+                <div class="border-l border-white/20 pl-4">
+                    <span class="font-oswald text-lg sm:text-xl font-bold text-white tracking-wide uppercase block leading-none">Admin Portal</span>
+                    <span class="text-xs text-[#93e6ff] font-medium tracking-wider uppercase">Self-Serve Website Editor</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-5">
+                <a href="index.html" target="_blank" rel="noopener noreferrer" class="text-sm text-gray-300 hover:text-[#93e6ff] transition-colors inline-flex items-center gap-1.5 font-medium">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">View Live Site</span>
+                </a>
+                <button id="logout-btn" type="button" class="hidden bg-white/10 hover:bg-[#e00603] text-white px-4 py-2 rounded font-oswald text-sm font-semibold uppercase tracking-wider transition-colors inline-flex items-center gap-2">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                </button>
+            </div>
         </div>
-        <button id="logout-btn" class="hidden text-gray-300 hover:text-white transition-colors flex items-center gap-2">
-            <i data-lucide="log-out" class="w-5 h-5"></i> Logout
-        </button>
     </nav>
 
-    <main class="max-w-5xl mx-auto p-6 mt-8">
-        
+    <main id="main-content" class="flex-grow w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
         <!-- INITIAL LOADING STATE -->
-        <div id="loading-screen" class="flex flex-col items-center justify-center py-20">
+        <div id="loading-screen" class="flex flex-col items-center justify-center py-24">
             <i data-lucide="loader-2" class="w-12 h-12 animate-spin text-[#032338] mb-4"></i>
             <p class="font-oswald text-xl text-gray-500 tracking-wide uppercase">Verifying Access...</p>
         </div>
 
         <!-- LOGIN SCREEN -->
-        <div id="login-screen" class="hidden max-w-md mx-auto bg-white p-8 rounded-xl shadow-lg border border-gray-200 mt-10">
-            <h2 class="font-oswald text-3xl font-bold text-[#032338] mb-6 text-center uppercase">Secure Login</h2>
-            <form id="login-form" class="space-y-6">
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2 font-oswald tracking-wide uppercase">Email Address</label>
-                    <input type="email" id="login-email" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338]" required>
+        <div id="login-screen" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mt-8">
+            <div class="h-2 bg-[#e00603]"></div>
+            <div class="p-8 sm:p-10">
+                <div class="text-center mb-8">
+                    <div class="w-14 h-14 rounded-full bg-[#032338] text-[#93e6ff] flex items-center justify-center mx-auto mb-4 shadow">
+                        <i data-lucide="shield-check" class="w-7 h-7"></i>
+                    </div>
+                    <h1 class="font-oswald text-3xl font-bold text-[#032338] uppercase tracking-wide">Secure Login</h1>
+                    <p class="text-sm text-gray-500 mt-1">Sign in to manage projects and live website content.</p>
                 </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2 font-oswald tracking-wide uppercase">Password</label>
-                    <input type="password" id="login-password" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338]" required>
-                </div>
-                <div id="login-error" class="hidden text-red-600 text-sm font-bold bg-red-50 p-3 rounded"></div>
-                <button type="submit" class="w-full bg-[#e00603] hover:bg-red-700 text-white py-3 rounded font-oswald text-xl font-bold tracking-wider transition-colors">
-                    LOGIN
-                </button>
-            </form>
+
+                <form id="login-form" class="space-y-5">
+                    <div>
+                        <label for="login-email" class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Email Address</label>
+                        <input type="email" id="login-email" autocomplete="email" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338] transition-colors" placeholder="admin@flooreveretx.com" required>
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Password</label>
+                        <input type="password" id="login-password" autocomplete="current-password" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338] transition-colors" required>
+                    </div>
+                    <div id="login-error" role="alert" class="hidden text-red-700 text-sm font-semibold bg-red-50 border border-red-200 p-3 rounded-lg"></div>
+                    <button type="submit" id="login-submit-btn" class="w-full bg-[#e00603] hover:bg-red-700 text-white py-3.5 rounded font-oswald text-xl font-bold tracking-wider transition-all shadow-lg">
+                        LOGIN
+                    </button>
+                </form>
+            </div>
         </div>
 
         <!-- DASHBOARD SCREEN -->
-        <div id="dashboard-screen" class="hidden space-y-8">
-            
-            <!-- PROJECT FORM (Used for both Adding and Editing) -->
-            <div class="bg-white p-8 rounded-xl shadow-md border border-gray-200 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-full h-1 bg-[#93e6ff]" id="form-top-border"></div>
-                <h2 id="form-title" class="font-oswald text-2xl font-bold text-[#032338] mb-6 uppercase flex items-center gap-2">
-                    <i data-lucide="plus-circle" class="w-6 h-6 text-[#032338]"></i> Add New Project
-                </h2>
-                
-                <form id="project-form" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2 font-oswald uppercase">Project Name</label>
-                            <input type="text" id="proj-name" placeholder="e.g. The Smith Garage" class="w-full px-4 py-2 border rounded focus:border-[#032338] outline-none" required>
+        <div id="dashboard-screen" class="hidden space-y-6">
+
+            <!-- Global Toast & Permission Warning -->
+            <div id="global-toast" role="status" class="hidden fixed bottom-6 right-6 z-50 bg-[#032338] text-white border-l-4 border-[#93e6ff] px-5 py-3.5 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-3 animate-fade-in">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-[#93e6ff] shrink-0"></i>
+                <span id="global-toast-text">Saved!</span>
+            </div>
+
+            <div id="rules-warning" class="hidden bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 rounded-xl shadow-sm text-sm">
+                <p class="font-bold flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i> Firestore Security Rules Need Updating</p>
+                <p class="mt-1">Firebase blocked access to <code class="bg-amber-100 px-1 rounded">siteContent/main</code>. Add the <code class="bg-amber-100 px-1 rounded">match /siteContent/{docId}</code> rule in Firebase Console &rarr; Firestore Database &rarr; Rules, then click Publish and refresh this page.</p>
+            </div>
+
+            <!-- Header Banner -->
+            <div class="bg-[#032338] text-white rounded-2xl p-6 shadow-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <p class="text-xs font-oswald font-bold uppercase tracking-widest text-[#93e6ff] mb-1">Live Firebase CMS Connected</p>
+                    <h1 class="font-oswald text-2xl sm:text-3xl font-bold uppercase tracking-wide">FloorEver ETX Site Manager</h1>
+                    <p class="text-sm text-gray-300 mt-1">Edit projects, headlines, About Us, FAQs, social links, and East Texas service cities without touching code.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-oswald uppercase tracking-wider">
+                    <a href="index.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-[#e00603] transition-colors inline-flex items-center gap-1.5">Homepage <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+                    <a href="garage-floors.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-[#e00603] transition-colors inline-flex items-center gap-1.5">Garages <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+                    <a href="commercial-floors.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-[#e00603] transition-colors inline-flex items-center gap-1.5">Commercial <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+                    <a href="patios-pool-decks.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-[#e00603] transition-colors inline-flex items-center gap-1.5">Outdoor <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+                    <a href="connect.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-[#e00603] transition-colors inline-flex items-center gap-1.5">Connect <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+                </div>
+            </div>
+
+            <!-- TAB BAR -->
+            <div role="tablist" aria-label="Editor Sections" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" role="tab" data-tab="projects" class="tab-btn active shrink-0 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:border-[#032338] font-oswald text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-all shadow-sm">
+                    <i data-lucide="folder-kanban" class="w-4 h-4"></i> Projects
+                </button>
+                <button type="button" role="tab" data-tab="headers" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:border-[#032338] font-oswald text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-all shadow-sm">
+                    <i data-lucide="layout-template" class="w-4 h-4"></i> Headers &amp; Global
+                </button>
+                <button type="button" role="tab" data-tab="about" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:border-[#032338] font-oswald text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-all shadow-sm">
+                    <i data-lucide="users" class="w-4 h-4"></i> About Us
+                </button>
+                <button type="button" role="tab" data-tab="faqs" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:border-[#032338] font-oswald text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-all shadow-sm">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i> FAQs <span id="tab-faq-count" class="text-[11px] bg-black/15 px-1.5 py-0.5 rounded-full">6</span>
+                </button>
+                <button type="button" role="tab" data-tab="social" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:border-[#032338] font-oswald text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-all shadow-sm">
+                    <i data-lucide="share-2" class="w-4 h-4"></i> Connect &amp; Social
+                </button>
+                <button type="button" role="tab" data-tab="cities" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:border-[#032338] font-oswald text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-all shadow-sm">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i> Service Areas <span id="tab-city-count" class="text-[11px] bg-black/15 px-1.5 py-0.5 rounded-full">20</span>
+                </button>
+            </div>
+
+            <!-- =========================================================
+                 TAB 1: PROJECTS
+            ========================================================= -->
+            <div id="panel-projects" class="tab-panel space-y-8">
+                <section class="bg-white rounded-2xl shadow-md border border-gray-200 relative overflow-hidden">
+                    <div class="h-1.5 bg-[#e00603] transition-colors" id="form-top-border"></div>
+                    <div class="p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <h2 id="form-title" class="font-oswald text-2xl font-bold text-[#032338] uppercase flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-6 h-6 text-[#e00603]"></i> Add New Project
+                            </h2>
+                            <span id="edit-mode-badge" class="hidden text-xs font-oswald font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-100 text-blue-800">Editing Existing Project</span>
                         </div>
+
+                        <form id="project-form" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="proj-name" class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Project Name</label>
+                                    <input type="text" id="proj-name" placeholder="e.g. Lindale 3-Car Garage" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338]" required>
+                                </div>
+                                <div>
+                                    <label for="proj-category" class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Category (Target Page)</label>
+                                    <select id="proj-category" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338] text-gray-800" required>
+                                        <option value="residential">Residential Garages (garage-floors.html)</option>
+                                        <option value="commercial">Commercial &amp; Industrial (commercial-floors.html)</option>
+                                        <option value="outdoor">Outdoor Spaces &amp; Patios (patios-pool-decks.html)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+                                <div class="md:col-span-2">
+                                    <label for="proj-image" class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Image Path / URL</label>
+                                    <input type="text" id="proj-image" placeholder="images/ResidentialGarage3.jpg (or full https:// URL)" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338]" required>
+                                    <p class="text-xs text-gray-500 mt-1.5">Use a relative path from <code class="bg-gray-100 px-1 py-0.5 rounded">images/</code> or a direct image URL.</p>
+                                </div>
+                                <div>
+                                    <p class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Photo Preview</p>
+                                    <div class="h-24 w-full rounded-lg bg-[#032338]/5 border border-gray-200 overflow-hidden flex items-center justify-center">
+                                        <img id="proj-image-preview" src="" alt="Project thumbnail preview" class="hidden w-full h-full object-cover">
+                                        <span id="proj-image-placeholder" class="text-xs text-gray-400 flex items-center gap-1.5">
+                                            <i data-lucide="image" class="w-4 h-4"></i> Enter image path
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="proj-desc" class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Short Description</label>
+                                <textarea id="proj-desc" rows="3" placeholder="1–2 sentence summary of the job..." class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338] resize-none" required></textarea>
+                            </div>
+
+                            <div>
+                                <label for="proj-bullets" class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Bullet Points (Comma Separated)</label>
+                                <input type="text" id="proj-bullets" placeholder="Diamond ground, 1/4 inch Domino flake, Polyaspartic topcoat" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338]">
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
+                                <button type="submit" id="submit-project-btn" class="bg-[#e00603] hover:bg-red-700 text-white px-8 py-3.5 rounded font-oswald text-lg font-bold tracking-wider transition-all shadow-md inline-flex items-center justify-center gap-2">
+                                    <i data-lucide="save" class="w-5 h-5"></i> SAVE TO DATABASE
+                                </button>
+                                <button type="button" id="cancel-edit-btn" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3.5 rounded font-oswald text-lg font-bold tracking-wider transition-colors">
+                                    CANCEL EDIT
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="p-6 sm:p-8 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2 font-oswald uppercase">Category</label>
-                            <select id="proj-category" class="w-full px-4 py-2 border rounded bg-white focus:border-[#032338] outline-none" required>
-                                <option value="commercial">Commercial & Industrial</option>
-                                <option value="residential">Residential</option>
-                                <option value="outdoor">Outdoor Spaces</option>
-                            </select>
+                            <h2 class="font-oswald text-2xl font-bold text-[#032338] uppercase flex items-center gap-2">
+                                <i data-lucide="folder-open" class="w-6 h-6 text-[#e00603]"></i> Manage Current Projects
+                            </h2>
+                            <p class="text-sm text-gray-500 mt-1">Use the up/down arrows to set the exact display order on each service page.</p>
+                        </div>
+                        <div id="reorder-status" role="status" class="hidden inline-flex items-center gap-2 text-sm font-semibold text-[#032338] bg-[#93e6ff]/25 border border-[#93e6ff] px-3.5 py-1.5 rounded-full">
+                            <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-[#032338]"></i>
+                            <span>Reordering gallery...</span>
                         </div>
                     </div>
+                    <div id="projects-container" class="p-6 sm:p-8 space-y-10"></div>
+                </section>
+            </div>
 
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-2 font-oswald uppercase">Image Path/URL</label>
-                        <input type="text" id="proj-image" placeholder="images/Project1.jpg (or full web URL)" class="w-full px-4 py-2 border rounded focus:border-[#032338] outline-none" required>
-                    </div>
+            <!-- =========================================================
+                 TAB 2: HEADERS & GLOBAL CONTACT
+            ========================================================= -->
+            <div id="panel-headers" class="tab-panel hidden">
+                <form id="headers-form" class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="h-1.5 bg-[#032338]"></div>
+                    <div class="p-6 sm:p-8 space-y-8">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+                            <div>
+                                <h2 class="font-oswald text-2xl font-bold text-[#032338] uppercase">Headers, Trust Bar &amp; Global Contact</h2>
+                                <p class="text-sm text-gray-500">Updates homepage headlines and phone/email across the entire site.</p>
+                            </div>
+                            <button type="button" onclick="window.resetSection('headers')" class="text-xs font-oswald font-bold uppercase tracking-wider text-gray-500 hover:text-[#e00603] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 hover:border-[#e00603] transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset to Default
+                            </button>
+                        </div>
 
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-2 font-oswald uppercase">Short Description</label>
-                        <textarea id="proj-desc" rows="2" placeholder="Describe the job..." class="w-full px-4 py-2 border rounded focus:border-[#032338] outline-none" required></textarea>
-                    </div>
+                        <!-- Global Contact -->
+                        <div class="space-y-4">
+                            <h3 class="font-oswald text-lg font-bold text-[#032338] uppercase tracking-wide flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-[#e00603]"></i> Site-Wide Contact Info</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label for="cms-phone" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Phone Number</label>
+                                    <input id="cms-phone" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                                </div>
+                                <div>
+                                    <label for="cms-email" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Email Address</label>
+                                    <input id="cms-email" type="email" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                                </div>
+                                <div>
+                                    <label for="cms-area-label" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Short Service Area Label</label>
+                                    <input id="cms-area-label" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                                </div>
+                            </div>
+                        </div>
 
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-2 font-oswald uppercase">Bullet Points (Comma Separated)</label>
-                        <input type="text" id="proj-bullets" placeholder="Diamond ground, Flake broadcast, Polyaspartic topcoat" class="w-full px-4 py-2 border rounded focus:border-[#032338] outline-none">
-                        <p class="text-xs text-gray-500 mt-1">Separate each feature with a comma.</p>
-                    </div>
+                        <!-- Homepage Hero -->
+                        <div class="space-y-4 border-t border-gray-100 pt-6">
+                            <h3 class="font-oswald text-lg font-bold text-[#032338] uppercase tracking-wide flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-[#e00603]"></i> Homepage Hero Banner</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label for="cms-hero-badge" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Top Pill Badge</label>
+                                    <input id="cms-hero-badge" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                                </div>
+                                <div>
+                                    <label for="cms-hero-h1" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Main Headline (Line 1)</label>
+                                    <input id="cms-hero-h1" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                                </div>
+                                <div>
+                                    <label for="cms-hero-h2" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Gradient Accent (Line 2)</label>
+                                    <input id="cms-hero-h2" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="cms-hero-sub" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Hero Subheadline</label>
+                                <textarea id="cms-hero-sub" rows="2" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none resize-none" required></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="cms-hero-cta1" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Red Button Text</label>
+                                    <input id="cms-hero-cta1" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                                </div>
+                                <div>
+                                    <label for="cms-hero-cta2" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Secondary Button Text</label>
+                                    <input id="cms-hero-cta2" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                                </div>
+                            </div>
+                        </div>
 
-                    <div class="flex gap-4">
-                        <button type="submit" id="submit-project-btn" class="bg-[#032338] hover:bg-gray-800 text-white px-6 py-3 rounded font-oswald font-bold tracking-wider transition-colors flex-grow md:flex-grow-0">
-                            SAVE TO DATABASE
-                        </button>
-                        <!-- Cancel Edit Button -->
-                        <button type="button" id="cancel-edit-btn" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded font-oswald font-bold tracking-wider transition-colors">
-                            CANCEL EDIT
-                        </button>
+                        <!-- Trust Bar -->
+                        <div class="space-y-4 border-t border-gray-100 pt-6">
+                            <h3 class="font-oswald text-lg font-bold text-[#032338] uppercase tracking-wide flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-[#e00603]"></i> 3-Column Trust Bar</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-2.5">
+                                    <p class="text-[11px] font-bold uppercase text-gray-400">Column 1</p>
+                                    <input id="cms-trust-0-title" type="text" placeholder="Heading" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm font-semibold" required>
+                                    <textarea id="cms-trust-0-text" rows="2" placeholder="Description" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-xs resize-none" required></textarea>
+                                </div>
+                                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-2.5">
+                                    <p class="text-[11px] font-bold uppercase text-gray-400">Column 2</p>
+                                    <input id="cms-trust-1-title" type="text" placeholder="Heading" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm font-semibold" required>
+                                    <textarea id="cms-trust-1-text" rows="2" placeholder="Description" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-xs resize-none" required></textarea>
+                                </div>
+                                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-2.5">
+                                    <p class="text-[11px] font-bold uppercase text-gray-400">Column 3</p>
+                                    <input id="cms-trust-2-title" type="text" placeholder="Heading" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm font-semibold" required>
+                                    <textarea id="cms-trust-2-text" rows="2" placeholder="Description" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-xs resize-none" required></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section Headers -->
+                        <div class="space-y-4 border-t border-gray-100 pt-6">
+                            <h3 class="font-oswald text-lg font-bold text-[#032338] uppercase tracking-wide flex items-center gap-2"><i data-lucide="heading" class="w-4 h-4 text-[#e00603]"></i> Homepage Section Headers</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                                    <p class="text-xs font-oswald font-bold uppercase text-[#032338]">Services Section</p>
+                                    <input id="cms-sec-svc-kicker" type="text" placeholder="Small kicker" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-xs">
+                                    <input id="cms-sec-svc-title" type="text" placeholder="Section title" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm font-semibold">
+                                    <textarea id="cms-sec-svc-sub" rows="2" placeholder="Section intro" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-xs resize-none"></textarea>
+                                </div>
+                                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                                    <p class="text-xs font-oswald font-bold uppercase text-[#032338]">Materials Section</p>
+                                    <input id="cms-sec-mat-kicker" type="text" placeholder="Small kicker" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-xs">
+                                    <input id="cms-sec-mat-title" type="text" placeholder="Section title" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm font-semibold">
+                                    <textarea id="cms-sec-mat-sub" rows="2" placeholder="Section intro" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-xs resize-none"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-100">
+                            <button type="submit" class="bg-[#e00603] hover:bg-red-700 text-white px-8 py-3.5 rounded font-oswald text-lg font-bold tracking-wider shadow-md inline-flex items-center gap-2 transition-colors">
+                                <i data-lucide="save" class="w-5 h-5"></i> SAVE HEADERS &amp; GLOBAL INFO
+                            </button>
+                        </div>
                     </div>
-                    
-                    <div id="action-success" class="hidden text-green-600 font-bold mt-3"></div>
                 </form>
             </div>
 
-            <!-- CURRENT PROJECTS LIST -->
-            <div class="bg-white p-8 rounded-xl shadow-md border border-gray-200">
-                <h2 class="font-oswald text-2xl font-bold text-[#032338] mb-6 uppercase flex items-center gap-2">
-                    <i data-lucide="folder-open" class="w-6 h-6 text-[#032338]"></i> Manage Projects
-                </h2>
-                
-                <div id="projects-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Projects injected here via JavaScript -->
+            <!-- =========================================================
+                 TAB 3: ABOUT US
+            ========================================================= -->
+            <div id="panel-about" class="tab-panel hidden">
+                <form id="about-form" class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="h-1.5 bg-[#032338]"></div>
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+                            <div>
+                                <h2 class="font-oswald text-2xl font-bold text-[#032338] uppercase">About Us Section</h2>
+                                <p class="text-sm text-gray-500">Edit Patrick &amp; Kerry's story and featured quote on the homepage.</p>
+                            </div>
+                            <button type="button" onclick="window.resetSection('about')" class="text-xs font-oswald font-bold uppercase tracking-wider text-gray-500 hover:text-[#e00603] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 hover:border-[#e00603] transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset to Default
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="cms-about-kicker" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Small Top Kicker</label>
+                                <input id="cms-about-kicker" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                            </div>
+                            <div>
+                                <label for="cms-about-heading" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Section Heading</label>
+                                <input id="cms-about-heading" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold text-gray-600 uppercase font-oswald">Bio Paragraphs</label>
+                                <button type="button" id="add-about-para-btn" class="text-xs font-oswald font-bold uppercase tracking-wider text-[#032338] hover:text-[#e00603] inline-flex items-center gap-1">
+                                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Paragraph
+                                </button>
+                            </div>
+                            <div id="about-paragraphs-editor" class="space-y-3"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-gray-100 pt-6">
+                            <div class="md:col-span-2">
+                                <label for="cms-about-quote" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Callout Quote</label>
+                                <input id="cms-about-quote" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none">
+                            </div>
+                            <div>
+                                <label for="cms-about-source" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Attribution / Verse</label>
+                                <input id="cms-about-source" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-100">
+                            <button type="submit" class="bg-[#e00603] hover:bg-red-700 text-white px-8 py-3.5 rounded font-oswald text-lg font-bold tracking-wider shadow-md inline-flex items-center gap-2 transition-colors">
+                                <i data-lucide="save" class="w-5 h-5"></i> SAVE ABOUT US
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- =========================================================
+                 TAB 4: FAQs
+            ========================================================= -->
+            <div id="panel-faqs" class="tab-panel hidden">
+                <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="h-1.5 bg-[#032338]"></div>
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+                            <div>
+                                <h2 class="font-oswald text-2xl font-bold text-[#032338] uppercase">FAQ Manager</h2>
+                                <p class="text-sm text-gray-500">Automatically updates the homepage, Tyler &amp; Lindale pages, and Google FAQPage schema.</p>
+                            </div>
+                            <button type="button" onclick="window.resetSection('faqs')" class="text-xs font-oswald font-bold uppercase tracking-wider text-gray-500 hover:text-[#e00603] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 hover:border-[#e00603] transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset to Default
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                            <div>
+                                <label for="cms-faq-kicker" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Section Kicker</label>
+                                <input id="cms-faq-kicker" type="text" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm">
+                            </div>
+                            <div>
+                                <label for="cms-faq-title" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Section Title</label>
+                                <input id="cms-faq-title" type="text" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label for="cms-faq-sub" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Subtitle</label>
+                                <input id="cms-faq-sub" type="text" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm">
+                            </div>
+                        </div>
+
+                        <div id="faqs-editor-list" class="space-y-4"></div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-gray-100">
+                            <button type="button" id="add-faq-btn" class="px-5 py-3 rounded-lg border-2 border-dashed border-[#032338]/30 hover:border-[#032338] text-[#032338] font-oswald font-bold uppercase tracking-wide inline-flex items-center gap-2 transition-colors">
+                                <i data-lucide="plus-circle" class="w-5 h-5 text-[#e00603]"></i> Add Another FAQ
+                            </button>
+                            <button type="button" id="save-faqs-btn" class="bg-[#e00603] hover:bg-red-700 text-white px-8 py-3.5 rounded font-oswald text-lg font-bold tracking-wider shadow-md inline-flex items-center gap-2 transition-colors">
+                                <i data-lucide="save" class="w-5 h-5"></i> SAVE FAQs
+                            </button>
+                        </div>
+                    </div>
                 </div>
+            </div>
+
+            <!-- =========================================================
+                 TAB 5: CONNECT & SOCIAL MEDIA
+            ========================================================= -->
+            <div id="panel-social" class="tab-panel hidden">
+                <form id="social-form" class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="h-1.5 bg-[#032338]"></div>
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+                            <div>
+                                <h2 class="font-oswald text-2xl font-bold text-[#032338] uppercase">Connect Page &amp; Social Media Links</h2>
+                                <p class="text-sm text-gray-500">Updates the social link cards on <code class="bg-gray-100 px-1 rounded">connect.html</code> and footer icons across every page.</p>
+                            </div>
+                            <button type="button" onclick="window.resetSection('social')" class="text-xs font-oswald font-bold uppercase tracking-wider text-gray-500 hover:text-[#e00603] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 hover:border-[#e00603] transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset to Default
+                            </button>
+                        </div>
+
+                        <div>
+                            <label for="cms-connect-heading" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Connect Page Main Heading</label>
+                            <input id="cms-connect-heading" type="text" class="w-full max-w-md px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                        </div>
+
+                        <div id="social-editor-list" class="space-y-4"></div>
+
+                        <div class="pt-4 border-t border-gray-100">
+                            <button type="submit" class="bg-[#e00603] hover:bg-red-700 text-white px-8 py-3.5 rounded font-oswald text-lg font-bold tracking-wider shadow-md inline-flex items-center gap-2 transition-colors">
+                                <i data-lucide="save" class="w-5 h-5"></i> SAVE SOCIAL LINKS
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- =========================================================
+                 TAB 6: SERVICE AREAS / CITIES
+            ========================================================= -->
+            <div id="panel-cities" class="tab-panel hidden">
+                <form id="cities-form" class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="h-1.5 bg-[#032338]"></div>
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+                            <div>
+                                <h2 class="font-oswald text-2xl font-bold text-[#032338] uppercase">East Texas Service Areas</h2>
+                                <p class="text-sm text-gray-500">Updates the cities grid on <code class="bg-gray-100 px-1 rounded">connect.html</code> and Google LocalBusiness <code class="bg-gray-100 px-1 rounded">areaServed</code> schema.</p>
+                            </div>
+                            <button type="button" onclick="window.resetSection('serviceArea')" class="text-xs font-oswald font-bold uppercase tracking-wider text-gray-500 hover:text-[#e00603] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 hover:border-[#e00603] transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset to Default
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="cms-area-badge" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Top Pill Badge</label>
+                                <input id="cms-area-badge" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                            </div>
+                            <div>
+                                <label for="cms-area-heading" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Section Heading</label>
+                                <input id="cms-area-heading" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="cms-area-intro" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Intro Paragraph</label>
+                            <textarea id="cms-area-intro" rows="2" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none resize-none" required></textarea>
+                        </div>
+
+                        <div class="space-y-3 border-t border-gray-100 pt-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="new-city-input" class="block text-xs font-bold text-gray-600 uppercase font-oswald">Active Cities (Texas)</label>
+                                <button type="button" id="sort-cities-btn" class="text-xs font-semibold text-[#032338] hover:text-[#e00603] inline-flex items-center gap-1">
+                                    <i data-lucide="arrow-up-a-z" class="w-3.5 h-3.5"></i> Sort A–Z
+                                </button>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <input id="new-city-input" type="text" placeholder="Type a town name (e.g. Athens, Henderson, Nacogdoches)..." class="flex-grow px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:border-[#032338] outline-none text-sm">
+                                <button type="button" id="add-city-btn" class="bg-[#032338] hover:bg-slate-800 text-white px-5 py-2.5 rounded-lg font-oswald text-sm font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors shrink-0">
+                                    <i data-lucide="plus" class="w-4 h-4"></i> Add City
+                                </button>
+                            </div>
+
+                            <div id="cities-chips-container" class="flex flex-wrap gap-2 p-4 bg-gray-50 rounded-xl border border-gray-200 min-h-[76px]"></div>
+                            <p class="text-xs text-gray-500">Tyler and Lindale automatically link to their dedicated city landing pages.</p>
+                        </div>
+
+                        <div>
+                            <label for="cms-area-footer" class="block text-xs font-bold text-gray-600 uppercase font-oswald mb-1">Bottom Note</label>
+                            <input id="cms-area-footer" type="text" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded focus:border-[#032338] outline-none">
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-100">
+                            <button type="submit" class="bg-[#e00603] hover:bg-red-700 text-white px-8 py-3.5 rounded font-oswald text-lg font-bold tracking-wider shadow-md inline-flex items-center gap-2 transition-colors">
+                                <i data-lucide="save" class="w-5 h-5"></i> SAVE SERVICE AREAS
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
 
         </div>
     </main>
 
-    <!-- FIREBASE & LOGIC SCRIPT (Must be type="module") -->
+    <footer class="bg-[#1a0001] text-gray-400 py-6 border-t border-white/10 mt-auto w-full text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>&copy; <span id="year"></span> Forever Floor Co, LLC dba FloorEver ETX — Admin Portal</p>
+            <a href="index.html" class="hover:text-[#93e6ff] transition-colors">Return to flooreveretx.com</a>
+        </div>
+    </footer>
+
     <script type="module">
-        // 1. Import Firebase SDKs (INCLUDING updateDoc)
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
-
-        // 2. Firebase Configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyC21GSGjGST_xtvS1d8sfkUDMHCDzOL0tw",
-            authDomain: "flooreveretx-7083b.firebaseapp.com",
-            projectId: "flooreveretx-7083b",
-            storageBucket: "flooreveretx-7083b.firebasestorage.app",
-            messagingSenderId: "840978108031",
-            appId: "1:840978108031:web:ea008314dd1fecdbac394a"
-        };
+        import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, doc, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+        import { firebaseConfig, CMS_CACHE_KEY, cloneDefaults, mergeWithDefaults, sanitizePhoneRaw } from "./cms-config.js";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // UI Elements
+        const CATEGORIES = [
+            { key: "residential", label: "Residential Garages", page: "garage-floors.html", badgeClass: "bg-[#032338] text-white" },
+            { key: "commercial", label: "Commercial & Industrial", page: "commercial-floors.html", badgeClass: "bg-[#4d0103] text-white" },
+            { key: "outdoor", label: "Outdoor Spaces & Patios", page: "patios-pool-decks.html", badgeClass: "bg-sky-900 text-[#93e6ff]" }
+        ];
+
+        // Core DOM
         const loadingScreen = document.getElementById('loading-screen');
         const loginScreen = document.getElementById('login-screen');
         const dashboardScreen = document.getElementById('dashboard-screen');
         const logoutBtn = document.getElementById('logout-btn');
-        const projectsList = document.getElementById('projects-list');
+        const rulesWarning = document.getElementById('rules-warning');
+
+        // Projects DOM
+        const projectsContainer = document.getElementById('projects-container');
         const cancelEditBtn = document.getElementById('cancel-edit-btn');
         const formTitle = document.getElementById('form-title');
+        const editModeBadge = document.getElementById('edit-mode-badge');
         const submitBtn = document.getElementById('submit-project-btn');
         const formTopBorder = document.getElementById('form-top-border');
+        const reorderStatus = document.getElementById('reorder-status');
+        const imageInput = document.getElementById('proj-image');
+        const imagePreview = document.getElementById('proj-image-preview');
+        const imagePlaceholder = document.getElementById('proj-image-placeholder');
 
-        // State Variables
-        let allProjects = {}; // Stores fetched data so we can populate the edit form
-        let editingProjectId = null; // Keeps track of what we are currently editing
+        // State
+        let allProjects = {};
+        let groupedProjects = {};
+        let editingProjectId = null;
+        let isReordering = false;
+        let siteContent = cloneDefaults();
 
-        lucide.createIcons();
+        document.getElementById('year').textContent = new Date().getFullYear();
+        if (window.lucide) lucide.createIcons();
 
-        // 3. Auth Observer
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('global-toast');
+            document.getElementById('global-toast-text').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        // ---------------------------------------------------------
+        // TAB SWITCHING
+        // ---------------------------------------------------------
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                const panel = document.getElementById(`panel-${target}`);
+                if (panel) panel.classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+            });
+        });
+
+        // ---------------------------------------------------------
+        // AUTHENTICATION
+        // ---------------------------------------------------------
         onAuthStateChanged(auth, (user) => {
             loadingScreen.classList.add('hidden');
             if (user) {
@@ -171,177 +662,713 @@
                 dashboardScreen.classList.remove('hidden');
                 logoutBtn.classList.remove('hidden');
                 loadProjects();
+                loadSiteContent();
             } else {
                 loginScreen.classList.remove('hidden');
                 dashboardScreen.classList.add('hidden');
                 logoutBtn.classList.add('hidden');
             }
+            if (window.lucide) lucide.createIcons();
         });
 
-        // 4. Login Logic
         document.getElementById('login-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const email = document.getElementById('login-email').value;
+            const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
             const errorDiv = document.getElementById('login-error');
-            
+            const loginBtn = document.getElementById('login-submit-btn');
+
+            loginBtn.textContent = 'SIGNING IN...';
+            loginBtn.disabled = true;
+
             signInWithEmailAndPassword(auth, email, password)
                 .then(() => errorDiv.classList.add('hidden'))
-                .catch((error) => {
-                    errorDiv.textContent = "Invalid email or password.";
+                .catch((err) => {
+                    errorDiv.textContent = err.code === 'auth/unauthorized-domain'
+                        ? "This local domain isn't authorized in Firebase Auth. Use localhost:5500 or add 127.0.0.1 in Firebase Authentication > Settings > Authorized domains."
+                        : "Invalid email or password. Please try again.";
                     errorDiv.classList.remove('hidden');
+                })
+                .finally(() => {
+                    loginBtn.textContent = 'LOGIN';
+                    loginBtn.disabled = false;
                 });
         });
 
         logoutBtn.addEventListener('click', () => signOut(auth));
 
-        // 5. Submit Form Logic (Handles BOTH Add and Edit)
+        // ---------------------------------------------------------
+        // LOAD & SAVE SITE CONTENT (siteContent/main)
+        // ---------------------------------------------------------
+        async function loadSiteContent() {
+            try {
+                const snap = await getDoc(doc(db, "siteContent", "main"));
+                rulesWarning.classList.add('hidden');
+                siteContent = snap.exists() ? mergeWithDefaults(snap.data()) : cloneDefaults();
+            } catch (err) {
+                console.warn("Could not load siteContent/main:", err);
+                if (err?.code === 'permission-denied') {
+                    rulesWarning.classList.remove('hidden');
+                }
+                siteContent = cloneDefaults();
+            }
+            populateAllContentTabs();
+        }
+
+        async function savePartialSiteContent(partialPayload, successMsg) {
+            try {
+                await setDoc(doc(db, "siteContent", "main"), {
+                    ...partialPayload,
+                    updatedAt: new Date()
+                }, { merge: true });
+                rulesWarning.classList.add('hidden');
+                // Refresh local state & clear public sessionStorage cache so live preview updates instantly
+                siteContent = mergeWithDefaults({ ...siteContent, ...partialPayload });
+                try { sessionStorage.removeItem(CMS_CACHE_KEY); } catch (e) {}
+                updateTabCounts();
+                showToast(successMsg);
+            } catch (err) {
+                if (err?.code === 'permission-denied') {
+                    rulesWarning.classList.remove('hidden');
+                    alert("Permission denied: Please publish the Firestore security rule for siteContent in Firebase Console first.");
+                } else {
+                    alert("Error saving changes: " + err.message);
+                }
+            }
+        }
+
+        function updateTabCounts() {
+            document.getElementById('tab-faq-count').textContent = (siteContent.faqs || []).length;
+            document.getElementById('tab-city-count').textContent = (siteContent.serviceArea?.cities || []).length;
+        }
+
+        function populateAllContentTabs() {
+            // Headers & Global
+            document.getElementById('cms-phone').value = siteContent.global.phoneDisplay;
+            document.getElementById('cms-email').value = siteContent.global.email;
+            document.getElementById('cms-area-label').value = siteContent.global.serviceAreaLabel;
+
+            document.getElementById('cms-hero-badge').value = siteContent.hero.badge;
+            document.getElementById('cms-hero-h1').value = siteContent.hero.headlineLine1;
+            document.getElementById('cms-hero-h2').value = siteContent.hero.headlineLine2;
+            document.getElementById('cms-hero-sub').value = siteContent.hero.subheadline;
+            document.getElementById('cms-hero-cta1').value = siteContent.hero.primaryCta;
+            document.getElementById('cms-hero-cta2').value = siteContent.hero.secondaryCta;
+
+            [0, 1, 2].forEach((i) => {
+                document.getElementById(`cms-trust-${i}-title`).value = siteContent.trustBar[i]?.title || "";
+                document.getElementById(`cms-trust-${i}-text`).value = siteContent.trustBar[i]?.text || "";
+            });
+
+            document.getElementById('cms-sec-svc-kicker').value = siteContent.sectionHeaders.servicesKicker;
+            document.getElementById('cms-sec-svc-title').value = siteContent.sectionHeaders.servicesTitle;
+            document.getElementById('cms-sec-svc-sub').value = siteContent.sectionHeaders.servicesSub;
+            document.getElementById('cms-sec-mat-kicker').value = siteContent.sectionHeaders.materialsKicker;
+            document.getElementById('cms-sec-mat-title').value = siteContent.sectionHeaders.materialsTitle;
+            document.getElementById('cms-sec-mat-sub').value = siteContent.sectionHeaders.materialsSub;
+
+            // About Us
+            document.getElementById('cms-about-kicker').value = siteContent.about.kicker;
+            document.getElementById('cms-about-heading').value = siteContent.about.heading;
+            document.getElementById('cms-about-quote').value = siteContent.about.quoteText;
+            document.getElementById('cms-about-source').value = siteContent.about.quoteSource;
+            renderAboutParagraphsEditor();
+
+            // FAQs
+            document.getElementById('cms-faq-kicker').value = siteContent.sectionHeaders.faqKicker;
+            document.getElementById('cms-faq-title').value = siteContent.sectionHeaders.faqTitle;
+            document.getElementById('cms-faq-sub').value = siteContent.sectionHeaders.faqSub;
+            renderFaqsEditor();
+
+            // Social
+            document.getElementById('cms-connect-heading').value = siteContent.social.connectHeading;
+            renderSocialEditor();
+
+            // Service Areas
+            document.getElementById('cms-area-badge').value = siteContent.serviceArea.badge;
+            document.getElementById('cms-area-heading').value = siteContent.serviceArea.heading;
+            document.getElementById('cms-area-intro').value = siteContent.serviceArea.intro;
+            document.getElementById('cms-area-footer').value = siteContent.serviceArea.footerNote;
+            renderCitiesEditor();
+
+            updateTabCounts();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // Reset any section back to built-in defaults
+        window.resetSection = async function(sectionKey) {
+            if (!confirm("Reset this section back to the website's original default text?")) return;
+            const defaults = cloneDefaults();
+            let payload = {};
+            if (sectionKey === 'headers') {
+                payload = {
+                    global: defaults.global,
+                    hero: defaults.hero,
+                    trustBar: defaults.trustBar,
+                    sectionHeaders: {
+                        ...siteContent.sectionHeaders,
+                        servicesKicker: defaults.sectionHeaders.servicesKicker,
+                        servicesTitle: defaults.sectionHeaders.servicesTitle,
+                        servicesSub: defaults.sectionHeaders.servicesSub,
+                        materialsKicker: defaults.sectionHeaders.materialsKicker,
+                        materialsTitle: defaults.sectionHeaders.materialsTitle,
+                        materialsSub: defaults.sectionHeaders.materialsSub
+                    }
+                };
+            } else if (sectionKey === 'faqs') {
+                payload = {
+                    faqs: defaults.faqs,
+                    sectionHeaders: {
+                        ...siteContent.sectionHeaders,
+                        faqKicker: defaults.sectionHeaders.faqKicker,
+                        faqTitle: defaults.sectionHeaders.faqTitle,
+                        faqSub: defaults.sectionHeaders.faqSub
+                    }
+                };
+            } else {
+                payload[sectionKey] = defaults[sectionKey];
+            }
+            await savePartialSiteContent(payload, "Section reset to default!");
+            populateAllContentTabs();
+        };
+
+        // --- TAB 2 SUBMIT: HEADERS & GLOBAL ---
+        document.getElementById('headers-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const phoneDisplay = document.getElementById('cms-phone').value.trim();
+            const payload = {
+                global: {
+                    phoneDisplay,
+                    phoneRaw: sanitizePhoneRaw(phoneDisplay),
+                    email: document.getElementById('cms-email').value.trim(),
+                    serviceAreaLabel: document.getElementById('cms-area-label').value.trim()
+                },
+                hero: {
+                    badge: document.getElementById('cms-hero-badge').value.trim(),
+                    headlineLine1: document.getElementById('cms-hero-h1').value.trim(),
+                    headlineLine2: document.getElementById('cms-hero-h2').value.trim(),
+                    subheadline: document.getElementById('cms-hero-sub').value.trim(),
+                    primaryCta: document.getElementById('cms-hero-cta1').value.trim(),
+                    secondaryCta: document.getElementById('cms-hero-cta2').value.trim()
+                },
+                trustBar: [0, 1, 2].map((i) => ({
+                    title: document.getElementById(`cms-trust-${i}-title`).value.trim(),
+                    text: document.getElementById(`cms-trust-${i}-text`).value.trim()
+                })),
+                sectionHeaders: {
+                    ...siteContent.sectionHeaders,
+                    servicesKicker: document.getElementById('cms-sec-svc-kicker').value.trim(),
+                    servicesTitle: document.getElementById('cms-sec-svc-title').value.trim(),
+                    servicesSub: document.getElementById('cms-sec-svc-sub').value.trim(),
+                    materialsKicker: document.getElementById('cms-sec-mat-kicker').value.trim(),
+                    materialsTitle: document.getElementById('cms-sec-mat-title').value.trim(),
+                    materialsSub: document.getElementById('cms-sec-mat-sub').value.trim()
+                }
+            };
+            await savePartialSiteContent(payload, "Headers & global info published!");
+        });
+
+        // --- TAB 3: ABOUT US EDITOR ---
+        function renderAboutParagraphsEditor() {
+            const cont = document.getElementById('about-paragraphs-editor');
+            cont.innerHTML = '';
+            (siteContent.about.paragraphs || []).forEach((text, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-start gap-2';
+                row.innerHTML = `
+                    <textarea data-about-idx="${idx}" rows="3" class="about-para-input flex-grow px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:border-[#032338] outline-none text-sm resize-y">${escapeHtml(text)}</textarea>
+                    <button type="button" onclick="window.removeAboutPara(${idx})" title="Remove paragraph" class="p-2.5 text-red-600 bg-red-50 hover:bg-[#e00603] hover:text-white rounded-lg transition-colors shrink-0">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                cont.appendChild(row);
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function syncAboutParagraphsFromDom() {
+            siteContent.about.paragraphs = Array.from(document.querySelectorAll('.about-para-input'))
+                .map(el => el.value);
+        }
+
+        document.getElementById('add-about-para-btn').addEventListener('click', () => {
+            syncAboutParagraphsFromDom();
+            siteContent.about.paragraphs.push("");
+            renderAboutParagraphsEditor();
+        });
+
+        window.removeAboutPara = function(idx) {
+            syncAboutParagraphsFromDom();
+            if (siteContent.about.paragraphs.length <= 1) {
+                alert("Keep at least one paragraph in the About Us section.");
+                return;
+            }
+            siteContent.about.paragraphs.splice(idx, 1);
+            renderAboutParagraphsEditor();
+        };
+
+        document.getElementById('about-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            syncAboutParagraphsFromDom();
+            const cleaned = siteContent.about.paragraphs.map(p => p.trim()).filter(Boolean);
+            const payload = {
+                about: {
+                    kicker: document.getElementById('cms-about-kicker').value.trim(),
+                    heading: document.getElementById('cms-about-heading').value.trim(),
+                    paragraphs: cleaned.length ? cleaned : cloneDefaults().about.paragraphs,
+                    quoteText: document.getElementById('cms-about-quote').value.trim(),
+                    quoteSource: document.getElementById('cms-about-source').value.trim()
+                }
+            };
+            await savePartialSiteContent(payload, "About Us section published!");
+        });
+
+        // --- TAB 4: FAQ MANAGER ---
+        function renderFaqsEditor() {
+            const cont = document.getElementById('faqs-editor-list');
+            cont.innerHTML = '';
+            (siteContent.faqs || []).forEach((faq, idx) => {
+                const isFirst = idx === 0;
+                const isLast = idx === siteContent.faqs.length - 1;
+                const card = document.createElement('div');
+                card.className = 'p-4 bg-gray-50 border border-gray-200 rounded-xl flex gap-3 items-start';
+                card.innerHTML = `
+                    <div class="flex flex-col items-center gap-1 shrink-0 pt-1">
+                        <button type="button" onclick="window.moveFaq(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="Move Up" class="p-1 rounded border border-gray-200 bg-white text-[#032338] hover:bg-[#032338] hover:text-white disabled:opacity-30 transition-colors"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+                        <span class="text-[11px] font-mono font-bold text-gray-400">#${idx + 1}</span>
+                        <button type="button" onclick="window.moveFaq(${idx}, 1)" ${isLast ? 'disabled' : ''} title="Move Down" class="p-1 rounded border border-gray-200 bg-white text-[#032338] hover:bg-[#032338] hover:text-white disabled:opacity-30 transition-colors"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="flex-grow space-y-2.5">
+                        <input type="text" data-faq-q="${idx}" value="${escapeHtml(faq.q)}" placeholder="Question..." class="faq-q-input w-full px-3.5 py-2 bg-white border border-gray-200 rounded-lg font-semibold text-sm text-[#032338] focus:border-[#032338] outline-none">
+                        <textarea data-faq-a="${idx}" rows="2" placeholder="Answer..." class="faq-a-input w-full px-3.5 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 focus:border-[#032338] outline-none resize-y">${escapeHtml(faq.a)}</textarea>
+                    </div>
+                    <button type="button" onclick="window.deleteFaq(${idx})" title="Delete FAQ" class="p-2 text-red-600 bg-red-50 hover:bg-[#e00603] hover:text-white rounded-lg transition-colors shrink-0">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                cont.appendChild(card);
+            });
+            updateTabCounts();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function syncFaqsFromDom() {
+            const qs = Array.from(document.querySelectorAll('.faq-q-input'));
+            const as = Array.from(document.querySelectorAll('.faq-a-input'));
+            siteContent.faqs = qs.map((qEl, i) => ({ q: qEl.value, a: as[i]?.value || "" }));
+        }
+
+        window.moveFaq = function(idx, dir) {
+            syncFaqsFromDom();
+            const target = idx + dir;
+            if (target < 0 || target >= siteContent.faqs.length) return;
+            const tmp = siteContent.faqs[idx];
+            siteContent.faqs[idx] = siteContent.faqs[target];
+            siteContent.faqs[target] = tmp;
+            renderFaqsEditor();
+        };
+
+        window.deleteFaq = function(idx) {
+            syncFaqsFromDom();
+            siteContent.faqs.splice(idx, 1);
+            renderFaqsEditor();
+        };
+
+        document.getElementById('add-faq-btn').addEventListener('click', () => {
+            syncFaqsFromDom();
+            siteContent.faqs.push({ q: "", a: "" });
+            renderFaqsEditor();
+        });
+
+        document.getElementById('save-faqs-btn').addEventListener('click', async () => {
+            syncFaqsFromDom();
+            const validFaqs = siteContent.faqs
+                .map(f => ({ q: f.q.trim(), a: f.a.trim() }))
+                .filter(f => f.q && f.a);
+            if (validFaqs.length === 0) {
+                alert("Please enter at least one FAQ with both a question and an answer.");
+                return;
+            }
+            const payload = {
+                faqs: validFaqs,
+                sectionHeaders: {
+                    ...siteContent.sectionHeaders,
+                    faqKicker: document.getElementById('cms-faq-kicker').value.trim(),
+                    faqTitle: document.getElementById('cms-faq-title').value.trim(),
+                    faqSub: document.getElementById('cms-faq-sub').value.trim()
+                }
+            };
+            await savePartialSiteContent(payload, "FAQs & Google schema updated!");
+            renderFaqsEditor();
+        });
+
+        // --- TAB 5: CONNECT & SOCIAL MEDIA ---
+        function renderSocialEditor() {
+            const cont = document.getElementById('social-editor-list');
+            cont.innerHTML = '';
+            (siteContent.social.links || []).forEach((s, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-5 bg-gray-50 border border-gray-200 rounded-xl space-y-4';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="${escapeHtml(s.image || '')}" alt="${escapeHtml(s.platform)}" class="w-8 h-8 object-contain" onerror="this.style.display='none'">
+                            <h3 class="font-oswald text-lg font-bold text-[#032338] uppercase">${escapeHtml(s.platform)}</h3>
+                        </div>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold uppercase text-gray-600">
+                            <input type="checkbox" data-soc-enabled="${idx}" ${s.enabled !== false ? 'checked' : ''} class="w-4 h-4 accent-[#e00603] rounded">
+                            Show on Website
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Profile URL</label>
+                            <input type="url" data-soc-url="${idx}" value="${escapeHtml(s.url)}" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Card Title</label>
+                            <input type="text" data-soc-title="${idx}" value="${escapeHtml(s.title)}" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Card Subtitle</label>
+                            <input type="text" data-soc-sub="${idx}" value="${escapeHtml(s.subtitle)}" class="w-full px-3 py-2 bg-white border border-gray-200 rounded text-sm">
+                        </div>
+                    </div>
+                `;
+                cont.appendChild(card);
+            });
+        }
+
+        document.getElementById('social-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const updatedLinks = (siteContent.social.links || []).map((s, idx) => ({
+                ...s,
+                enabled: document.querySelector(`[data-soc-enabled="${idx}"]`).checked,
+                url: document.querySelector(`[data-soc-url="${idx}"]`).value.trim(),
+                title: document.querySelector(`[data-soc-title="${idx}"]`).value.trim(),
+                subtitle: document.querySelector(`[data-soc-sub="${idx}"]`).value.trim()
+            }));
+            const payload = {
+                social: {
+                    connectHeading: document.getElementById('cms-connect-heading').value.trim(),
+                    links: updatedLinks
+                }
+            };
+            await savePartialSiteContent(payload, "Connect page & social links updated!");
+        });
+
+        // --- TAB 6: SERVICE AREAS / CITIES ---
+        function renderCitiesEditor() {
+            const cont = document.getElementById('cities-chips-container');
+            cont.innerHTML = '';
+            (siteContent.serviceArea.cities || []).forEach((city, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 shadow-sm text-sm font-medium text-[#032338]';
+                chip.innerHTML = `
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#e00603]"></i>
+                    <span>${escapeHtml(city)}, TX</span>
+                    <button type="button" onclick="window.removeCity(${idx})" aria-label="Remove ${escapeHtml(city)}" class="ml-1 text-gray-400 hover:text-[#e00603] font-bold">&times;</button>
+                `;
+                cont.appendChild(chip);
+            });
+            updateTabCounts();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function addNewCity() {
+            const input = document.getElementById('new-city-input');
+            const raw = input.value.trim();
+            if (!raw) return;
+            const entries = raw.split(',').map(c => c.replace(/\s+TX$/i, '').trim()).filter(Boolean);
+            entries.forEach((city) => {
+                const exists = siteContent.serviceArea.cities.some(c => c.toLowerCase() === city.toLowerCase());
+                if (!exists) siteContent.serviceArea.cities.push(city);
+            });
+            input.value = '';
+            renderCitiesEditor();
+        }
+
+        document.getElementById('add-city-btn').addEventListener('click', addNewCity);
+        document.getElementById('new-city-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); addNewCity(); }
+        });
+
+        document.getElementById('sort-cities-btn').addEventListener('click', () => {
+            siteContent.serviceArea.cities.sort((a, b) => a.localeCompare(b));
+            renderCitiesEditor();
+        });
+
+        window.removeCity = function(idx) {
+            siteContent.serviceArea.cities.splice(idx, 1);
+            renderCitiesEditor();
+        };
+
+        document.getElementById('cities-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!siteContent.serviceArea.cities.length) {
+                alert("Please keep at least one city in your service area.");
+                return;
+            }
+            const payload = {
+                serviceArea: {
+                    badge: document.getElementById('cms-area-badge').value.trim(),
+                    heading: document.getElementById('cms-area-heading').value.trim(),
+                    intro: document.getElementById('cms-area-intro').value.trim(),
+                    cities: [...siteContent.serviceArea.cities],
+                    footerNote: document.getElementById('cms-area-footer').value.trim()
+                }
+            };
+            await savePartialSiteContent(payload, "Service areas & SEO schema updated!");
+        });
+
+        // ---------------------------------------------------------
+        // TAB 1: PROJECTS CRUD & REORDERING
+        // ---------------------------------------------------------
+        function updateImagePreview(src) {
+            const trimmed = (src || '').trim();
+            if (!trimmed) {
+                imagePreview.classList.add('hidden');
+                imagePlaceholder.classList.remove('hidden');
+                return;
+            }
+            imagePreview.onload = () => {
+                imagePreview.classList.remove('hidden');
+                imagePlaceholder.classList.add('hidden');
+            };
+            imagePreview.onerror = () => {
+                imagePreview.classList.add('hidden');
+                imagePlaceholder.classList.remove('hidden');
+            };
+            imagePreview.src = trimmed;
+        }
+        imageInput.addEventListener('input', (e) => updateImagePreview(e.target.value));
+
+        function getNextOrderForCategory(categoryKey) {
+            const list = groupedProjects[categoryKey] || [];
+            if (list.length === 0) return 0;
+            return list.reduce((max, item, idx) => Math.max(max, typeof item.order === 'number' ? item.order : idx), -1) + 1;
+        }
+
         document.getElementById('project-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const originalText = submitBtn.innerText;
-            submitBtn.innerHTML = 'SAVING...';
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> SAVING...';
             submitBtn.disabled = true;
+            if (window.lucide) lucide.createIcons();
 
             const bulletsString = document.getElementById('proj-bullets').value;
-            const bulletsArray = bulletsString ? bulletsString.split(',').map(item => item.trim()) : [];
+            const bulletsArray = bulletsString ? bulletsString.split(',').map(item => item.trim()).filter(Boolean) : [];
+            const selectedCategory = document.getElementById('proj-category').value;
 
-            // Compile the data object
             const projectData = {
-                name: document.getElementById('proj-name').value,
-                category: document.getElementById('proj-category').value,
-                image: document.getElementById('proj-image').value,
-                description: document.getElementById('proj-desc').value,
+                name: document.getElementById('proj-name').value.trim(),
+                category: selectedCategory,
+                image: document.getElementById('proj-image').value.trim(),
+                description: document.getElementById('proj-desc').value.trim(),
                 bullets: bulletsArray
             };
 
             try {
                 if (editingProjectId) {
-                    // WE ARE EDITING - Update existing document
+                    const existing = allProjects[editingProjectId];
+                    projectData.order = (existing && existing.category === selectedCategory && typeof existing.order === 'number')
+                        ? existing.order
+                        : getNextOrderForCategory(selectedCategory);
                     await updateDoc(doc(db, "projects", editingProjectId), projectData);
-                    showSuccessMessage("Project updated successfully!");
+                    showToast("Project updated!");
                 } else {
-                    // WE ARE ADDING - Create new document
-                    projectData.createdAt = new Date(); // Only stamp creation date on new projects
+                    projectData.order = getNextOrderForCategory(selectedCategory);
+                    projectData.createdAt = new Date();
                     await addDoc(collection(db, "projects"), projectData);
-                    showSuccessMessage("Project added successfully!");
+                    showToast("Project added to live gallery!");
                 }
-                
                 resetFormState();
-                loadProjects(); 
-            } catch (e) {
-                alert("Error saving project: " + e.message);
+                await loadProjects();
+            } catch (err) {
+                alert("Error saving project: " + err.message);
             }
-            
-            submitBtn.innerHTML = originalText;
+
+            submitBtn.innerHTML = originalHTML;
             submitBtn.disabled = false;
+            if (window.lucide) lucide.createIcons();
         });
 
-        // Small helper to flash success message
-        function showSuccessMessage(msg) {
-            const successDiv = document.getElementById('action-success');
-            successDiv.innerText = msg;
-            successDiv.classList.remove('hidden');
-            setTimeout(() => successDiv.classList.add('hidden'), 3000);
-        }
-
-        // 6. Reset Form State (Back to Add Mode)
         function resetFormState() {
             editingProjectId = null;
             document.getElementById('project-form').reset();
-            formTitle.innerHTML = '<i data-lucide="plus-circle" class="w-6 h-6 text-[#032338]"></i> Add New Project';
-            submitBtn.innerText = 'SAVE TO DATABASE';
-            submitBtn.className = 'bg-[#032338] hover:bg-gray-800 text-white px-6 py-3 rounded font-oswald font-bold tracking-wider transition-colors flex-grow md:flex-grow-0';
-            formTopBorder.className = 'absolute top-0 left-0 w-full h-1 bg-[#93e6ff]';
+            updateImagePreview('');
+            formTitle.innerHTML = '<i data-lucide="plus-circle" class="w-6 h-6 text-[#e00603]"></i> Add New Project';
+            editModeBadge.classList.add('hidden');
+            submitBtn.innerHTML = '<i data-lucide="save" class="w-5 h-5"></i> SAVE TO DATABASE';
+            submitBtn.className = 'bg-[#e00603] hover:bg-red-700 text-white px-8 py-3.5 rounded font-oswald text-lg font-bold tracking-wider transition-all shadow-md inline-flex items-center justify-center gap-2';
+            formTopBorder.className = 'h-1.5 bg-[#e00603] transition-colors';
             cancelEditBtn.classList.add('hidden');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
-
         cancelEditBtn.addEventListener('click', resetFormState);
 
-        // 7. Load & Display Projects
+        function sortProjects(list) {
+            return list.sort((a, b) => {
+                const orderA = typeof a.order === 'number' ? a.order : Number.MAX_SAFE_INTEGER;
+                const orderB = typeof b.order === 'number' ? b.order : Number.MAX_SAFE_INTEGER;
+                if (orderA !== orderB) return orderA - orderB;
+                return (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0);
+            });
+        }
+
         async function loadProjects() {
-            projectsList.innerHTML = '<p class="text-gray-500">Loading projects...</p>';
+            projectsContainer.innerHTML = '<p class="text-gray-500 flex items-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Loading projects...</p>';
+            if (window.lucide) lucide.createIcons();
+
             try {
                 const querySnapshot = await getDocs(collection(db, "projects"));
-                projectsList.innerHTML = ''; 
-                allProjects = {}; // Clear old data cache
-                
-                if(querySnapshot.empty) {
-                    projectsList.innerHTML = '<p class="text-gray-500 italic">No projects found. Add your first one above!</p>';
-                    return;
-                }
+                allProjects = {};
+                groupedProjects = { residential: [], commercial: [], outdoor: [] };
 
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
                     const id = docSnap.id;
-                    allProjects[id] = data; // Save to global cache so we can edit it later
-                    
-                    const card = document.createElement('div');
-                    card.className = "bg-gray-50 border border-gray-200 rounded p-4 flex justify-between items-center group hover:bg-white hover:shadow transition-all";
-                    
-                    card.innerHTML = `
-                        <div class="flex items-center gap-4">
-                            <img src="${data.image}" alt="thumb" onerror="this.src='https://placehold.co/100x100?text=No+Img'" class="w-16 h-16 object-cover rounded bg-gray-200 shadow-sm border border-gray-100">
-                            <div>
-                                <h4 class="font-bold text-[#032338] truncate w-32 md:w-48">${data.name}</h4>
-                                <span class="text-[10px] font-bold text-white bg-[#032338] px-2 py-0.5 rounded uppercase tracking-wider">${data.category}</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
-                            <button class="text-blue-500 hover:text-blue-700 hover:bg-blue-50 p-2 rounded" onclick="window.triggerEdit('${id}')" title="Edit Project">
-                                <i data-lucide="edit" class="w-5 h-5"></i>
-                            </button>
-                            <button class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded" onclick="window.deleteProject('${id}')" title="Delete Project">
-                                <i data-lucide="trash-2" class="w-5 h-5"></i>
-                            </button>
-                        </div>
-                    `;
-                    projectsList.appendChild(card);
+                    allProjects[id] = data;
+                    const cat = groupedProjects[data.category] ? data.category : 'residential';
+                    groupedProjects[cat].push({ id, ...data });
                 });
-                lucide.createIcons();
-            } catch (e) {
-                projectsList.innerHTML = `<p class="text-red-500">Error loading projects: ${e.message}</p>`;
+
+                CATEGORIES.forEach(cat => sortProjects(groupedProjects[cat.key]));
+                renderProjectsList();
+            } catch (err) {
+                projectsContainer.innerHTML = `<p class="text-red-600 font-semibold">Error loading projects: ${escapeHtml(err.message)}</p>`;
             }
         }
 
-        // 8. Edit Project Trigger (Fills form and scrolls to top)
+        function renderProjectsList() {
+            projectsContainer.innerHTML = '';
+            CATEGORIES.forEach((cat) => {
+                const items = groupedProjects[cat.key] || [];
+                const section = document.createElement('div');
+                section.className = 'space-y-4';
+
+                const headerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200">
+                        <div class="flex items-center gap-3">
+                            <h3 class="font-oswald text-xl font-bold text-[#032338] uppercase tracking-wide">${cat.label}</h3>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600">${items.length} ${items.length === 1 ? 'Project' : 'Projects'}</span>
+                        </div>
+                        <a href="${cat.page}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#032338] hover:text-[#e00603] inline-flex items-center gap-1 transition-colors">
+                            View ${cat.page} <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                `;
+
+                if (items.length === 0) {
+                    section.innerHTML = headerHTML + `<div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 text-center text-sm text-gray-500">No custom projects uploaded in this category yet. The live page displays its default showcase cards.</div>`;
+                    projectsContainer.appendChild(section);
+                    return;
+                }
+
+                const listDiv = document.createElement('div');
+                listDiv.className = 'space-y-3';
+
+                items.forEach((proj, index) => {
+                    const isFirst = index === 0;
+                    const isLast = index === items.length - 1;
+                    const card = document.createElement('div');
+                    card.className = 'bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white hover:shadow-md transition-all';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-4 min-w-0">
+                            <div class="flex flex-col items-center gap-1 shrink-0">
+                                <button type="button" onclick="window.moveProject('${cat.key}', ${index}, -1)" ${isFirst ? 'disabled' : ''} aria-label="Move ${escapeHtml(proj.name)} up" title="Move Up" class="p-1.5 rounded border border-gray-200 bg-white text-[#032338] hover:bg-[#032338] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+                                <span class="text-[11px] font-mono font-bold text-gray-400">#${index + 1}</span>
+                                <button type="button" onclick="window.moveProject('${cat.key}', ${index}, 1)" ${isLast ? 'disabled' : ''} aria-label="Move ${escapeHtml(proj.name)} down" title="Move Down" class="p-1.5 rounded border border-gray-200 bg-white text-[#032338] hover:bg-[#032338] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+                            </div>
+                            <img src="${escapeHtml(proj.image)}" alt="${escapeHtml(proj.name)}" onerror="this.onerror=null; this.src='https://placehold.co/120x120/032338/93e6ff?text=No+Img';" class="w-20 h-20 object-cover rounded-lg bg-[#032338] shadow-sm border border-gray-200 shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <h4 class="font-oswald text-lg font-bold text-[#032338] truncate">${escapeHtml(proj.name)}</h4>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${cat.badgeClass}">${cat.key}</span>
+                                </div>
+                                <p class="text-xs text-gray-600 line-clamp-2">${escapeHtml(proj.description)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-200">
+                            <button type="button" onclick="window.triggerEdit('${proj.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-600 hover:text-white transition-colors"><i data-lucide="edit-3" class="w-4 h-4"></i> Edit</button>
+                            <button type="button" onclick="window.deleteProject('${proj.id}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-red-700 bg-red-50 hover:bg-[#e00603] hover:text-white transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i> Delete</button>
+                        </div>
+                    `;
+                    listDiv.appendChild(card);
+                });
+
+                section.innerHTML = headerHTML;
+                section.appendChild(listDiv);
+                projectsContainer.appendChild(section);
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.moveProject = async function(categoryKey, currentIndex, direction) {
+            if (isReordering) return;
+            const list = groupedProjects[categoryKey];
+            const targetIndex = currentIndex + direction;
+            if (!list || targetIndex < 0 || targetIndex >= list.length) return;
+
+            isReordering = true;
+            reorderStatus.classList.remove('hidden');
+
+            const updatedList = [...list];
+            const temp = updatedList[currentIndex];
+            updatedList[currentIndex] = updatedList[targetIndex];
+            updatedList[targetIndex] = temp;
+
+            try {
+                const batch = writeBatch(db);
+                updatedList.forEach((proj, idx) => {
+                    proj.order = idx;
+                    if (allProjects[proj.id]) allProjects[proj.id].order = idx;
+                    batch.update(doc(db, "projects", proj.id), { order: idx });
+                });
+                await batch.commit();
+                groupedProjects[categoryKey] = updatedList;
+                renderProjectsList();
+                showToast("Gallery order updated!");
+            } catch (err) {
+                alert("Error reordering gallery: " + err.message);
+                await loadProjects();
+            } finally {
+                isReordering = false;
+                reorderStatus.classList.add('hidden');
+            }
+        };
+
         window.triggerEdit = function(id) {
             editingProjectId = id;
-            const proj = allProjects[id]; // Retrieve project from cache
-            
-            // Populate form
+            const proj = allProjects[id];
+            if (!proj) return;
             document.getElementById('proj-name').value = proj.name || "";
-            document.getElementById('proj-category').value = proj.category || "commercial";
+            document.getElementById('proj-category').value = proj.category || "residential";
             document.getElementById('proj-image').value = proj.image || "";
             document.getElementById('proj-desc').value = proj.description || "";
             document.getElementById('proj-bullets').value = (proj.bullets || []).join(', ');
+            updateImagePreview(proj.image || "");
 
-            // Change Form UI to "Edit Mode"
-            formTitle.innerHTML = `<i data-lucide="edit-3" class="w-6 h-6 text-blue-600"></i> Edit Project: ${proj.name}`;
-            formTopBorder.className = 'absolute top-0 left-0 w-full h-1 bg-blue-600';
-            submitBtn.innerText = 'UPDATE PROJECT';
-            submitBtn.className = 'bg-blue-600 hover:bg-blue-800 text-white px-6 py-3 rounded font-oswald font-bold tracking-wider transition-colors flex-grow md:flex-grow-0';
+            formTitle.innerHTML = `<i data-lucide="edit-3" class="w-6 h-6 text-blue-600"></i> Edit Project: ${escapeHtml(proj.name)}`;
+            editModeBadge.classList.remove('hidden');
+            formTopBorder.className = 'h-1.5 bg-blue-600 transition-colors';
+            submitBtn.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i> UPDATE PROJECT';
+            submitBtn.className = 'bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded font-oswald text-lg font-bold tracking-wider transition-all shadow-md inline-flex items-center justify-center gap-2';
             cancelEditBtn.classList.remove('hidden');
-            
-            lucide.createIcons();
-            
-            // Smoothly scroll the user back to the top to see the form
+            if (window.lucide) lucide.createIcons();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        // 9. Delete Project Logic
         window.deleteProject = async function(id) {
-            if(confirm("Are you sure you want to delete this project? This cannot be undone.")) {
-                try {
-                    await deleteDoc(doc(db, "projects", id));
-                    
-                    // If they delete the project while editing it, reset the form
-                    if(editingProjectId === id) resetFormState(); 
-                    
-                    loadProjects(); // Refresh list
-                } catch(e) {
-                    alert("Error deleting project: " + e.message);
-                }
+            const proj = allProjects[id];
+            if (!confirm(`Permanently delete "${proj?.name || 'this project'}"? This cannot be undone.`)) return;
+            try {
+                await deleteDoc(doc(db, "projects", id));
+                if (editingProjectId === id) resetFormState();
+                showToast("Project deleted.");
+                await loadProjects();
+            } catch (err) {
+                alert("Error deleting project: " + err.message);
             }
         };
     </script>

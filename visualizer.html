@@ -3,9 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Floor Studio | Floorever ETX</title>
-    
+    <title>3D Floor Studio Visualizer | Design Your Epoxy Garage Floor | FloorEver ETX</title>
+    <meta name="description" content="Preview custom epoxy and polyaspartic garage floor colors, flake blends, flake sizes, and gloss finishes in interactive 3D before installation. Built by FloorEver ETX.">
+    <link rel="canonical" href="https://flooreveretx.com/visualizer.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://flooreveretx.com/visualizer.html">
+    <meta property="og:title" content="3D Floor Studio Visualizer | FloorEver ETX">
+    <meta property="og:description" content="Design your custom epoxy & polyaspartic garage floor in interactive 3D.">
+    <meta property="og:image" content="https://flooreveretx.com/images/BackdropETX.png">
+
     <link rel="icon" type="image/png" href="images/Favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -18,7 +28,7 @@
         .font-oswald { font-family: 'Oswald', sans-serif; }
         body { font-family: 'Work Sans', sans-serif; }
         #canvas-container canvas { width: 100% !important; height: 100% !important; outline: none; }
-        
+
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #032338; }
         ::-webkit-scrollbar-thumb { background: #1f3b52; border-radius: 10px; }
@@ -34,10 +44,12 @@
     <!-- Header -->
     <header class="bg-[#032338] border-b border-white/10 px-6 py-4 flex justify-between items-center z-20 shrink-0">
         <div class="flex items-center gap-3">
-            <img src="images/FlooreverLogo.png" alt="Floorever Logo" class="h-12 w-auto object-contain">
-            <span class="font-oswald text-xl font-bold tracking-wide uppercase text-[#93e6ff] hidden sm:block">3D Floor Studio</span>
+            <a href="index.html" aria-label="FloorEver ETX Home">
+                <img src="images/FlooreverLogo.png" alt="FloorEver ETX Logo" width="90" height="48" class="h-12 w-auto object-contain">
+            </a>
+            <h1 class="font-oswald text-xl font-bold tracking-wide uppercase text-[#93e6ff] hidden sm:block">3D Floor Studio</h1>
         </div>
-        <a href="/" class="text-sm font-medium text-gray-300 hover:text-white transition-colors flex items-center gap-2">
+        <a href="index.html" class="text-sm font-medium text-gray-300 hover:text-white transition-colors flex items-center gap-2">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Main Site
         </a>
     </header>
@@ -49,20 +61,19 @@
         <div class="relative flex-grow h-[45vh] lg:h-full bg-black" id="canvas-container">
             <div class="absolute bottom-4 left-4 z-10 bg-black/60 backdrop-blur px-3 py-2 rounded-lg border border-white/10 text-xs text-gray-300 flex items-center gap-3 pointer-events-none">
                 <i data-lucide="mouse-pointer" class="w-4 h-4 text-[#93e6ff]"></i>
-                <span>Click & drag to look around <br> Scroll to zoom</span>
+                <span>Click &amp; drag to look around <br> Scroll to zoom</span>
             </div>
 
             <!-- Loading Indicator -->
             <div id="texture-loader" class="absolute inset-0 z-20 bg-black/80 flex flex-col items-center justify-center hidden">
                 <i data-lucide="loader-2" class="w-12 h-12 text-[#93e6ff] animate-spin mb-3"></i>
                 <p class="font-oswald tracking-widest uppercase text-sm">Rendering Details...</p>
-                <p class="text-xs text-gray-500 mt-2">Generating millions of flakes</p>
+                <p class="text-xs text-gray-500 mt-2">Generating flakes and textures</p>
             </div>
         </div>
 
         <!-- Sidebar / Control Panel -->
         <aside class="w-full lg:w-[450px] bg-[#032338] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col z-20 shrink-0 h-[55vh] lg:h-full">
-            
             <div class="p-6 flex-grow overflow-y-auto space-y-8">
                 
                 <!-- 1. System Type -->
@@ -75,31 +86,30 @@
                     </div>
                 </div>
 
-                <!-- 2. Base Coat (Hidden on Full Flake) -->
+                <!-- 2. Base Coat -->
                 <div id="section-basecolor" class="border-t border-white/10 pt-6">
-                    <h2 class="font-oswald text-xl font-bold uppercase tracking-wide mb-4 text-white">2. Base Coat Color</h2>
-                    <div class="grid grid-cols-2 gap-3" id="base-container">
-                        <!-- Injected by JS -->
+                    <h2 class="font-oswald text-xl font-bold uppercase tracking-wide mb-1 text-white">2. Base Coat Color</h2>
+                    <p id="base-coat-hint" class="text-xs text-gray-400 mb-4 hidden">(Full flake covers 100% of the base layer)</p>
+                    <div class="grid grid-cols-2 gap-3" id="base-container"></div>
+                    <div class="mt-4 flex items-center justify-between bg-white/5 p-3 rounded-lg border border-white/10">
+                        <label for="custom-base-color" class="text-sm font-bold font-oswald tracking-wide text-gray-300">Custom Base Color:</label>
+                        <input type="color" id="custom-base-color" value="#b0b3b8" class="w-12 h-8 rounded cursor-pointer bg-transparent border-0 p-0">
                     </div>
                 </div>
 
-                <!-- 3. Flake Blend (Hidden on Solid) -->
+                <!-- 3. Flake Blend -->
                 <div id="section-flakeblend" class="border-t border-white/10 pt-6">
                     <h2 class="font-oswald text-xl font-bold uppercase tracking-wide mb-3 text-white">3. Select Flake Blend</h2>
-                    
-                    <select id="blend-collection" class="w-full bg-[#02182b] border border-white/20 text-white text-sm rounded-lg px-3 py-2 mb-4 focus:outline-none focus:border-[#93e6ff]" onchange="filterBlends()">
+                    <select id="blend-collection" aria-label="Filter Flake Collections" class="w-full bg-[#02182b] border border-white/20 text-white text-sm rounded-lg px-3 py-2 mb-4 focus:outline-none focus:border-[#93e6ff]" onchange="filterBlends()">
                         <option value="all">View All Collections</option>
                         <option value="signature">Signature Collection</option>
                         <option value="earth">Earth Tones</option>
-                        <option value="cool">Cool & Industrial</option>
+                        <option value="cool">Cool &amp; Industrial</option>
                     </select>
-
-                    <div class="grid grid-cols-2 gap-3" id="blend-container">
-                        <!-- Injected by JS -->
-                    </div>
+                    <div class="grid grid-cols-2 gap-3" id="blend-container"></div>
                 </div>
 
-                <!-- 4. Flake Size (Hidden on Solid) -->
+                <!-- 4. Flake Size -->
                 <div id="section-flakesize" class="border-t border-white/10 pt-6">
                     <h2 class="font-oswald text-xl font-bold uppercase tracking-wide mb-4 text-white">4. Flake Size</h2>
                     <div class="grid grid-cols-3 gap-2">
@@ -109,36 +119,29 @@
                     </div>
                 </div>
 
-                <!-- 5. Flake Customizer (Hidden on Solid) -->
+                <!-- 5. Flake Customizer -->
                 <div id="section-customizer" class="border-t border-white/10 pt-6 pb-2">
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="font-oswald text-xl font-bold uppercase tracking-wide text-white">5. Customize Blend</h2>
                         <button onclick="resetSliders()" class="text-xs text-[#93e6ff] hover:text-white uppercase tracking-wider font-bold"><i data-lucide="refresh-cw" class="w-3 h-3 inline mr-1"></i>Reset</button>
                     </div>
-                    <div id="sliders-container" class="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10">
-                        <!-- Sliders injected by JS -->
-                    </div>
+                    <div id="sliders-container" class="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10"></div>
                 </div>
 
                 <!-- 6. Topcoat Finish -->
                 <div class="border-t border-white/10 pt-6 pb-4">
                     <h2 class="font-oswald text-xl font-bold uppercase tracking-wide mb-4 text-white">6. Topcoat Gloss</h2>
                     <div class="grid grid-cols-2 gap-2">
-                        <button id="btn-gloss-high" class="py-2 px-3 rounded text-sm font-medium border border-white/20 bg-white/5 text-gray-400 hover:text-white transition-all">
-                            High-Gloss
-                        </button>
-                        <button id="btn-gloss-satin" class="py-2 px-3 rounded text-sm font-medium border border-[#93e6ff] bg-[#93e6ff]/20 text-[#93e6ff] transition-all">
-                            Matte / Satin
-                        </button>
+                        <button id="btn-gloss-high" class="py-2 px-3 rounded text-sm font-medium border border-white/20 bg-white/5 text-gray-400 hover:text-white transition-all">High-Gloss</button>
+                        <button id="btn-gloss-satin" class="py-2 px-3 rounded text-sm font-medium border border-[#93e6ff] bg-[#93e6ff]/20 text-[#93e6ff] transition-all">Matte / Satin</button>
                     </div>
                 </div>
-
             </div>
 
             <!-- CTA Footer -->
             <div class="p-6 bg-[#02182b] border-t border-white/10 shrink-0">
                 <p id="active-selection-text" class="text-sm text-gray-400 mb-3 text-center">Currently viewing: <span class="text-white font-bold">Domino (Full Flake)</span></p>
-                <a href="/#contact" class="block w-full bg-[#e00603] hover:bg-red-700 text-white text-center py-4 rounded font-oswald text-xl font-bold tracking-wide transition-all shadow-lg shadow-red-500/20">
+                <a href="index.html#contact" class="block w-full bg-[#e00603] hover:bg-red-700 text-white text-center py-4 rounded font-oswald text-xl font-bold tracking-wide transition-all shadow-lg shadow-red-500/20">
                     REQUEST A QUOTE
                 </a>
             </div>
@@ -148,7 +151,6 @@
     <script>
         lucide.createIcons();
 
-        // --- STATE & DATA --- //
         const baseColors = [
             { id: "lightgray", name: "Light Gray", hex: "#b0b3b8" },
             { id: "darkgray", name: "Dark Gray", hex: "#5a5c60" },
@@ -156,7 +158,6 @@
             { id: "black", name: "Jet Black", hex: "#1a1a1a" }
         ];
 
-        // Portfolio with assigned Collections
         const flakeBlends = [
             { id: "domino", name: "Domino", collection: "signature", flakes: [
                 { name: "White", hex: "#ffffff", weight: 40 },
@@ -193,28 +194,38 @@
             ]}
         ];
 
-        let currentSystem = 'full'; 
+        let currentSystem = 'full';
         let currentGloss = 'satin';
-        let currentFlakeScale = 1; 
+        let currentFlakeScale = 1;
         let activeBase = baseColors[0];
         let activeBlend = JSON.parse(JSON.stringify(flakeBlends[0]));
 
-        // --- PROCEDURAL TEXTURE GENERATOR --- //
         function generateTexture() {
             const canvas = document.createElement('canvas');
-            canvas.width = 3072; 
+            canvas.width = 3072;
             canvas.height = 3072;
             const ctx = canvas.getContext('2d', { alpha: false });
 
-            // Draw Base Coat
-            ctx.fillStyle = activeBase.hex;
+            // Full Flake uses the dominant flake color as background so 100% single-color coverage has zero gaps
+            if (currentSystem === 'full') {
+                let dominantColor = activeBlend.flakes[0].hex;
+                let maxWeight = -1;
+                activeBlend.flakes.forEach(f => {
+                    if (parseInt(f.weight) > maxWeight) {
+                        maxWeight = parseInt(f.weight);
+                        dominantColor = f.hex;
+                    }
+                });
+                ctx.fillStyle = dominantColor;
+            } else {
+                ctx.fillStyle = activeBase.hex;
+            }
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw Flakes
             if (currentSystem !== 'solid') {
-                const baseFlakeCount = currentSystem === 'full' ? 300000 : 35000;
+                const baseFlakeCount = currentSystem === 'full' ? 240000 : 35000;
                 const numFlakes = Math.floor(baseFlakeCount / (currentFlakeScale * currentFlakeScale));
-                const baseSize = 7 * currentFlakeScale; 
+                const baseSize = 7 * currentFlakeScale;
 
                 let totalWeight = 0;
                 let cumWeights = activeBlend.flakes.map(f => {
@@ -223,20 +234,20 @@
                 });
                 if (totalWeight === 0) totalWeight = 1;
 
-                // Fast Drawing Loop
                 for (let i = 0; i < numFlakes; i++) {
                     const x = Math.random() * canvas.width;
                     const y = Math.random() * canvas.height;
-                    const size = Math.random() * baseSize + (baseSize * 0.5); 
-                    
+                    const size = Math.random() * baseSize + (baseSize * 0.5);
+
                     let r = Math.random() * totalWeight;
                     let cIndex = cumWeights.findIndex(cw => r <= cw);
+                    if (cIndex < 0) cIndex = 0;
                     ctx.fillStyle = activeBlend.flakes[cIndex].hex;
-                    
+
                     if (currentFlakeScale === 1) {
                         ctx.beginPath();
                         const sides = Math.floor(Math.random() * 3) + 4;
-                        const startAngle = Math.random() * Math.PI * 2; 
+                        const startAngle = Math.random() * Math.PI * 2;
                         for (let j = 0; j < sides; j++) {
                             const angle = startAngle + (j / sides) * Math.PI * 2 + (Math.random() * 0.4);
                             const radius = size * (0.6 + Math.random() * 0.4);
@@ -259,7 +270,6 @@
             return texture;
         }
 
-        // --- THREE.JS SCENE SETUP --- //
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x1a202c);
@@ -279,51 +289,46 @@
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.05;
-        controls.maxPolarAngle = Math.PI / 2 - 0.05; 
+        controls.maxPolarAngle = Math.PI / 2 - 0.05;
         controls.minDistance = 2;
         controls.maxDistance = 25;
         controls.target.set(0, 1, -4);
 
-        // --- ARCHITECTURAL BUILDERS --- //
         function buildGarageDoor(w, h) {
             const group = new THREE.Group();
             const panelMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
             const windowMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.8 });
             const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5, metalness: 0.6 });
 
-            const backer = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.1), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-            group.add(backer);
+            group.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.1), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })));
 
             const rows = 4;
             const cols = w > 10 ? 8 : 4;
             const pW = (w - 0.4) / cols - 0.1;
             const pH = (h - 0.4) / rows - 0.1;
 
-            for(let r = 0; r < rows; r++) {
-                for(let c = 0; c < cols; c++) {
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
                     const isWin = (r === rows - 1);
                     const pMesh = new THREE.Mesh(new THREE.BoxGeometry(pW, pH, 0.05), isWin ? windowMat : panelMat);
                     pMesh.position.set(-w/2 + 0.2 + pW/2 + c*(pW + 0.1), -h/2 + 0.2 + pH/2 + r*(pH + 0.1), 0.06);
                     group.add(pMesh);
                 }
             }
-
-            for(let r = 1; r < rows; r++) {
+            for (let r = 1; r < rows; r++) {
                 const rail = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.08), metalMat);
                 rail.position.set(0, -h/2 + r*(h/rows), -0.06);
                 group.add(rail);
             }
-            for(let c = 1; c < cols; c++) {
+            for (let c = 1; c < cols; c++) {
                 const stile = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.08), metalMat);
                 stile.position.set(-w/2 + c*(w/cols), 0, -0.06);
                 group.add(stile);
             }
-            
             const lStile = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.08), metalMat);
             lStile.position.set(-w/2 + 0.025, 0, -0.06); group.add(lStile);
             const rStile = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.08), metalMat);
             rStile.position.set(w/2 - 0.025, 0, -0.06); group.add(rStile);
-
             return group;
         }
 
@@ -338,7 +343,7 @@
 
             const numDoors = Math.floor(w / 2.5);
             const dW = (w / numDoors) - 0.05;
-            for(let i = 0; i < numDoors; i++) {
+            for (let i = 0; i < numDoors; i++) {
                 const posX = -w/2 + dW/2 + 0.025 + i*(dW + 0.05);
                 const ld = new THREE.Mesh(new THREE.BoxGeometry(dW, 2.8, 0.05), cabMat);
                 ld.position.set(posX, 1.5, 1.02);
@@ -360,22 +365,17 @@
         function buildManDoor() {
             const group = new THREE.Group();
             group.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 7.2, 0.2), new THREE.MeshStandardMaterial({ color: 0x94a3b8 })));
-            
             const door = new THREE.Mesh(new THREE.BoxGeometry(3, 7, 0.1), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
             door.position.z = 0.05;
-            
             const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.8, roughness: 0.2 }));
             knob.position.set(-1.2, 0, 0.15);
-            
             const pGeo = new THREE.BoxGeometry(2.4, 3, 0.02);
             door.add(new THREE.Mesh(pGeo, door.material).translateY(1.5).translateZ(0.06));
             door.add(new THREE.Mesh(pGeo, door.material).translateY(-1.8).translateZ(0.06));
-
             group.add(door, knob);
             return group;
         }
 
-        // --- 3D SCENE ASSEMBLY --- //
         scene.add(new THREE.AmbientLight(0xffffff, 0.6));
         const addLight = (x, z) => {
             const l = new THREE.PointLight(0xffffff, 0.8, 25, 1.5);
@@ -388,7 +388,7 @@
 
         const roomGroup = new THREE.Group();
         const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 });
-        
+
         const floorGeo = new THREE.PlaneGeometry(30, 24);
         const floorMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
         const floorMesh = new THREE.Mesh(floorGeo, floorMat);
@@ -406,7 +406,7 @@
         const backWall = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), wallMat);
         backWall.position.set(0, 5, -12); backWall.receiveShadow = true;
         roomGroup.add(backWall);
-        
+
         const cabs = buildCabinets(24); cabs.position.set(0, 0, -11); cabs.castShadow = true; roomGroup.add(cabs);
 
         const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(24, 10), wallMat);
@@ -427,27 +427,24 @@
 
         scene.add(roomGroup);
 
-        // --- UI & LOGIC --- //
         let renderTimeout;
         const loader = document.getElementById('texture-loader');
         const activeText = document.getElementById('active-selection-text');
 
         function triggerRender() {
-            if(currentSystem === 'solid') {
+            if (currentSystem === 'solid') {
                 floorMat.map = null;
                 floorMat.color.set(activeBase.hex);
                 floorMat.needsUpdate = true;
                 updateTitle();
                 return;
             }
-
             loader.classList.remove('hidden');
             clearTimeout(renderTimeout);
-            
             renderTimeout = setTimeout(() => {
-                floorMat.color.set(0xffffff); 
+                floorMat.color.set(0xffffff);
                 const newTex = generateTexture();
-                if(floorMat.map) floorMat.map.dispose();
+                if (floorMat.map) floorMat.map.dispose();
                 floorMat.map = newTex;
                 floorMat.needsUpdate = true;
                 updateTitle();
@@ -457,11 +454,9 @@
 
         function updateTitle() {
             let sysName = currentSystem.charAt(0).toUpperCase() + currentSystem.slice(1);
-            if(sysName === 'Partial' || sysName === 'Full') sysName += " Flake";
-            
+            if (sysName === 'Partial' || sysName === 'Full') sysName += " Flake";
             let name = currentSystem === 'solid' ? activeBase.name : activeBlend.name;
             let sizeStr = currentSystem === 'solid' ? "" : ` - ${currentFlakeScale === 1 ? '1/4"' : (currentFlakeScale === 0.5 ? '1/8"' : '1/16"')}`;
-            
             activeText.innerHTML = `Currently viewing: <span class="text-white font-bold">${name} (${sysName}${sizeStr})</span>`;
         }
 
@@ -478,38 +473,39 @@
             });
         }
 
-        window.filterBlends = function() {
-            renderBlends();
-        }
+        document.getElementById('custom-base-color').addEventListener('input', (e) => {
+            activeBase = { id: 'custom', name: 'Custom Color', hex: e.target.value };
+            document.querySelectorAll('#base-container button').forEach(btn => {
+                btn.className = 'p-3 rounded-xl border text-left flex items-center gap-3 transition-all border-white/10 bg-white/5 hover:border-white/30';
+            });
+            triggerRender();
+        });
+
+        window.filterBlends = function() { renderBlends(); };
 
         function renderBlends() {
             const cont = document.getElementById('blend-container');
             cont.innerHTML = '';
-            
             const filterVal = document.getElementById('blend-collection').value;
-            
             flakeBlends.forEach(b => {
-                if(filterVal !== 'all' && b.collection !== filterVal) return;
-
+                if (filterVal !== 'all' && b.collection !== filterVal) return;
                 const btn = document.createElement('button');
                 const isActive = activeBlend.id === b.id;
                 btn.className = `p-3 rounded-xl border text-left flex items-center gap-3 transition-all ${isActive ? 'border-[#93e6ff] bg-white/10 shadow-md' : 'border-white/10 bg-white/5 hover:border-white/30'}`;
                 btn.innerHTML = `<div class="w-8 h-8 rounded-full border border-white/20 shrink-0" style="background: ${b.flakes[0].hex}; border: 2px dotted ${b.flakes[1].hex};"></div><p class="font-oswald font-bold text-sm truncate text-white">${b.name}</p>`;
-                btn.onclick = () => { 
-                    activeBlend = JSON.parse(JSON.stringify(b)); 
-                    renderBlends(); 
-                    renderSliders(); 
-                    triggerRender(); 
+                btn.onclick = () => {
+                    activeBlend = JSON.parse(JSON.stringify(b));
+                    renderBlends();
+                    renderSliders();
+                    triggerRender();
                 };
                 cont.appendChild(btn);
             });
         }
 
-        // Proportional 100% Locked Sliders
         function renderSliders() {
             const cont = document.getElementById('sliders-container');
             cont.innerHTML = '';
-            
             activeBlend.flakes.forEach((flake, index) => {
                 const div = document.createElement('div');
                 div.innerHTML = `
@@ -529,11 +525,9 @@
                 slider.addEventListener('input', (e) => {
                     let newValue = parseInt(e.target.value);
                     let oldValue = parseInt(activeBlend.flakes[index].weight);
-                    
                     if (newValue === oldValue) return;
-
                     activeBlend.flakes[index].weight = newValue;
-                    
+
                     let otherIndices = activeBlend.flakes.map((_, i) => i).filter(i => i !== index);
                     let sumOthers = otherIndices.reduce((sum, i) => sum + parseInt(activeBlend.flakes[i].weight), 0);
                     let targetSumOthers = 100 - newValue;
@@ -548,26 +542,21 @@
                         otherIndices.forEach(i => activeBlend.flakes[i].weight = equalShare);
                     }
 
-                    // Fix minor rounding errors to ensure exact 100%
                     let actualSumOthers = otherIndices.reduce((sum, i) => sum + activeBlend.flakes[i].weight, 0);
                     let remainder = targetSumOthers - actualSumOthers;
                     if (remainder !== 0 && otherIndices.length > 0) {
                         let largestIndex = otherIndices[0];
                         for (let i of otherIndices) {
-                            if (activeBlend.flakes[i].weight > activeBlend.flakes[largestIndex].weight) {
-                                largestIndex = i;
-                            }
+                            if (activeBlend.flakes[i].weight > activeBlend.flakes[largestIndex].weight) largestIndex = i;
                         }
                         activeBlend.flakes[largestIndex].weight += remainder;
                         if (activeBlend.flakes[largestIndex].weight < 0) activeBlend.flakes[largestIndex].weight = 0;
                     }
 
-                    // Update all slider UIs
                     activeBlend.flakes.forEach((f, i) => {
                         if (i !== index) document.getElementById(`slider-${i}`).value = f.weight;
                         document.getElementById(`val-${i}`).innerText = f.weight + '%';
                     });
-
                     triggerRender();
                 });
             });
@@ -582,7 +571,6 @@
 
         const btnHigh = document.getElementById('btn-gloss-high');
         const btnSatin = document.getElementById('btn-gloss-satin');
-
         btnHigh.onclick = () => {
             currentGloss = 'high';
             floorMat.roughness = 0.15;
@@ -590,10 +578,9 @@
             btnHigh.className = 'py-2 px-3 rounded text-sm font-medium border border-[#93e6ff] bg-[#93e6ff]/20 text-[#93e6ff] transition-all';
             btnSatin.className = 'py-2 px-3 rounded text-sm font-medium border border-white/20 bg-white/5 text-gray-400 hover:text-white transition-all';
         };
-
         btnSatin.onclick = () => {
             currentGloss = 'satin';
-            floorMat.roughness = 0.55; 
+            floorMat.roughness = 0.55;
             floorMat.needsUpdate = true;
             btnSatin.className = 'py-2 px-3 rounded text-sm font-medium border border-[#93e6ff] bg-[#93e6ff]/20 text-[#93e6ff] transition-all';
             btnHigh.className = 'py-2 px-3 rounded text-sm font-medium border border-white/20 bg-white/5 text-gray-400 hover:text-white transition-all';
@@ -604,25 +591,23 @@
             activeBlend = JSON.parse(JSON.stringify(original));
             renderSliders();
             triggerRender();
-        }
+        };
 
         window.setSystem = function(sys) {
             currentSystem = sys;
             document.querySelectorAll('.sys-btn').forEach(btn => btn.className = 'sys-btn py-2 px-2 rounded-lg text-sm font-medium border border-white/20 bg-white/5 text-gray-300 hover:bg-white/10 transition-all text-center');
             document.getElementById('sys-' + sys).className = 'sys-btn py-2 px-2 rounded-lg text-sm font-medium border border-[#93e6ff] bg-[#93e6ff]/20 text-[#93e6ff] transition-all text-center';
-
             document.getElementById('section-basecolor').style.display = sys === 'full' ? 'none' : 'block';
             document.getElementById('section-flakeblend').style.display = sys === 'solid' ? 'none' : 'block';
             document.getElementById('section-flakesize').style.display = sys === 'solid' ? 'none' : 'block';
             document.getElementById('section-customizer').style.display = sys === 'solid' ? 'none' : 'block';
-
             triggerRender();
         };
 
         renderBaseColors();
         renderBlends();
         renderSliders();
-        setSystem('full'); 
+        setSystem('full');
 
         function animate() {
             requestAnimationFrame(animate);

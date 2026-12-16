@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /admin.html
 Disallow: /migrate.html
+Disallow: /crm/
+Disallow: /request-a-quote/
 
 Sitemap: https://flooreveretx.com/sitemap.xml
