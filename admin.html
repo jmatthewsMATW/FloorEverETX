@@ -6,26 +6,12 @@
     <title>Admin Portal & Site Editor | FloorEver ETX</title>
     <meta name="robots" content="noindex, nofollow">
 
-    <link rel="icon" type="image/png" href="images/Favicon.png">
+    <link rel="icon" type="image/webp" href="images/Favicon.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        oswald: ['Oswald', 'sans-serif'],
-                        worksans: ['Work Sans', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="styles.css">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="site.css">
     <style>
         .tab-btn.active {
             background-color: #032338;
@@ -47,7 +33,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4">
             <div class="flex items-center gap-4">
                 <a href="index.html" class="flex items-center gap-3" aria-label="FloorEver ETX Home">
-                    <img src="images/FlooreverLogo.png" alt="FloorEver ETX Logo" width="135" height="72" class="h-14 sm:h-16 w-auto object-contain">
+                    <img src="images/FlooreverLogo.webp" alt="FloorEver ETX Logo" width="135" height="72" class="h-14 sm:h-16 w-auto object-contain">
                 </a>
                 <div class="border-l border-white/20 pl-4">
                     <span class="font-oswald text-lg sm:text-xl font-bold text-white tracking-wide uppercase block leading-none">Admin Portal</span>
@@ -189,7 +175,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
                                 <div class="md:col-span-2">
                                     <label for="proj-image" class="block text-sm font-bold text-gray-700 mb-1.5 font-oswald tracking-wide uppercase">Image Path / URL</label>
-                                    <input type="text" id="proj-image" placeholder="images/ResidentialGarage3.jpg (or full https:// URL)" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338]" required>
+                                    <input type="text" id="proj-image" placeholder="images/ResidentialGarage3.webp (or full https:// URL)" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#032338] focus:ring-1 focus:ring-[#032338]" required>
                                     <p class="text-xs text-gray-500 mt-1.5">Use a relative path from <code class="bg-gray-100 px-1 py-0.5 rounded">images/</code> or a direct image URL.</p>
                                 </div>
                                 <div>

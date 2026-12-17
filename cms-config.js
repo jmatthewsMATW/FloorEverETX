@@ -97,7 +97,7 @@ export const DEFAULT_SITE_CONTENT = {
                 "url": "https://www.facebook.com/flooreveretx",
                 "title": "Follow on Facebook",
                 "subtitle": "See our latest projects & updates",
-                "image": "images/facebook.png",
+                "image": "images/facebook.webp",
                 "hoverBorder": "#1877F2"
             },
             {
